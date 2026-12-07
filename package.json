@@ -1,0 +1,21 @@
+{
+  "name": "civic-voice-app",
+  "version": "1.0.0",
+  "description": "Civic Voice Web Application for citizen complaints, suggestions, tracking, and admin management.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "civic",
+    "complaints",
+    "suggestions",
+    "express",
+    "sqlite"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

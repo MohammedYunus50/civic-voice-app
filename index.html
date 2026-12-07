@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civic Voice — Community Complaints, Suggestions &amp; Tracking</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <button type="button" class="brand" data-nav="home">
+        <span class="brand-mark" aria-hidden="true">🏛️</span>
+        <span>
+          <strong>Civic Voice</strong>
+          <small>Public Portal</small>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        class="mobile-menu-btn"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+
+      <nav id="nav-links" class="nav-links" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-nav="home">Home</button>
+        <button type="button" class="nav-btn" data-nav="categories">Categories</button>
+        <button type="button" class="nav-btn" data-nav="submit">Submit Issue</button>
+        <button type="button" class="nav-btn" data-nav="track">Track</button>
+        <button type="button" class="nav-btn" data-nav="admin" id="nav-admin-btn">Admin</button>
+      </nav>
+
+      <div id="nav-auth-area" class="nav-auth">
+        <button type="button" class="btn btn-outline btn-sm" data-nav="auth">
+          Login / Register
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="container main-content">
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Transparent Local Governance</span>
+          <h1>Make Your Neighborhood Better with Civic Voice</h1>
+          <p>
+            Report local issues, propose community improvements, and track every resolution step
+            in real time with your municipal teams.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-nav="submit">
+              + Report Complaint / Suggestion
+            </button>
+            <button type="button" class="btn btn-secondary" data-nav="track">
+              🔍 Track by Code
+            </button>
+            <button type="button" class="btn btn-outline" data-nav="categories">
+              Browse Categories
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-stats-grid" id="home-stats">
+          <div class="stat-card">
+            <span class="stat-label">Total Reports</span>
+            <strong class="stat-value" id="stat-total">0</strong>
+          </div>
+          <div class="stat-card stat-progress">
+            <span class="stat-label">In Progress</span>
+            <strong class="stat-value" id="stat-in-progress">0</strong>
+          </div>
+          <div class="stat-card stat-resolved">
+            <span class="stat-label">Resolved</span>
+            <strong class="stat-value" id="stat-resolved">0</strong>
+          </div>
+          <div class="stat-card stat-citizens">
+            <span class="stat-label">Registered Citizens</span>
+            <strong class="stat-value" id="stat-citizens">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Civic Reports &amp; Suggestions</h2>
+            <p class="muted">Explore community submissions, upvote priorities, or track status updates.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-nav="submit">
+            + New Submission
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="home-search"
+            placeholder="Search by code (CV-2026-0001), title, or location..."
+            aria-label="Search submissions"
+          />
+          <select id="home-filter-type" aria-label="Filter by type">
+            <option value="">All Types</option>
+            <option value="complaint">Complaints</option>
+            <option value="suggestion">Suggestions</option>
+          </select>
+          <select id="home-filter-category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+          </select>
+          <select id="home-filter-status" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <button type="button" id="home-reset-filters" class="btn btn-outline btn-sm">
+            Reset
+          </button>
+        </div>
+
+        <div id="home-submissions-list" class="cards-grid"></div>
+      </section>
+    </section>
+
+    <!-- ==================== 2. CATEGORIES VIEW ==================== -->
+    <section id="view-categories" class="view">
+      <div class="section-heading">
+        <div>
+          <h2>Civic Issue Categories</h2>
+          <p class="muted">
+            Select a department category to browse current reports or submit a new complaint or suggestion.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" data-nav="submit">
+          + Submit Under a Category
+        </button>
+      </div>
+
+      <div id="categories-grid" class="categories-grid"></div>
+    </section>
+
+    <!-- ==================== 3. SUBMIT VIEW ==================== -->
+    <section id="view-submit" class="view">
+      <div class="two-col-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Submit a Complaint or Suggestion</h2>
+              <p class="muted">
+                Every submission receives a unique tracking code so you can monitor official updates.
+              </p>
+            </div>
+          </div>
+
+          <div id="submit-auth-banner" class="info-banner"></div>
+
+          <form id="submit-form" class="form-stack">
+            <div>
+              <label class="field-label">Submission Type</label>
+              <div class="segmented-control" role="group" aria-label="Submission Type">
+                <button
+                  type="button"
+                  class="segment-btn active"
+                  data-submit-type="complaint"
+                  id="type-btn-complaint"
+                >
+                  🚨 Civic Complaint
+                </button>
+                <button
+                  type="button"
+                  class="segment-btn"
+                  data-submit-type="suggestion"
+                  id="type-btn-suggestion"
+                >
+                  💡 Community Suggestion
+                </button>
+              </div>
+              <input type="hidden" id="submit-type" value="complaint" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="submit-category">Civic Issue Category *</label>
+                <select id="submit-category" required>
+                  <option value="">Choose a category...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="submit-priority">Urgency / Priority *</label>
+                <select id="submit-priority" required>
+                  <option value="low">Low — General improvement</option>
+                  <option value="medium" selected>Medium — Needs attention soon</option>
+                  <option value="high">High — Urgent safety/service issue</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="submit-title">Short Title *</label>
+              <input
+                type="text"
+                id="submit-title"
+                placeholder="e.g., Broken streetlight at Elm Street crossing"
+                minlength="4"
+                maxlength="140"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="submit-location">Location / Neighborhood / Street *</label>
+              <input
+                type="text"
+                id="submit-location"
+                placeholder="e.g., Elm Street & 3rd Avenue, Oakwood District"
+                minlength="2"
+                maxlength="160"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="submit-description">Detailed Description *</label>
+              <textarea
+                id="submit-description"
+                rows="4"
+                placeholder="Describe the issue or suggestion clearly, including landmarks or helpful details..."
+                minlength="10"
+                maxlength="2000"
+                required
+              ></textarea>
+            </div>
+
+            <div id="guest-contact-fields" class="form-row">
+              <div class="form-group">
+                <label for="submit-citizen-name">Your Full Name *</label>
+                <input type="text" id="submit-citizen-name" placeholder="e.g., Alex Morgan" />
+              </div>
+              <div class="form-group">
+                <label for="submit-citizen-email">Contact Email *</label>
+                <input type="email" id="submit-citizen-email" placeholder="alex@example.com" />
+              </div>
+            </div>
+
+            <div id="submit-error" class="form-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submit-btn">
+                Submit &amp; Generate Tracking Code
+              </button>
+              <button type="reset" class="btn btn-outline" id="submit-reset-btn">Clear Form</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="side-stack">
+          <div id="submit-confirmation" class="panel success-panel hidden">
+            <span class="badge badge-resolved">Submitted Successfully</span>
+            <h3>Your Tracking Code</h3>
+            <div class="tracking-code-box" id="created-tracking-code">CV-2026-0000</div>
+            <p class="muted">
+              Save this tracking code to check status updates and official department remarks anytime.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="copy-tracking-btn">
+                Copy Code
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="track-created-btn">
+                Track Now →
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>How It Works</h3>
+            <ol class="steps-list">
+              <li><strong>Submit:</strong> Pick a category, describe the issue or idea, and add the location.</li>
+              <li><strong>Review:</strong> Municipal staff review and route it to the assigned department.</li>
+              <li><strong>Track:</strong> Watch status updates from <em>Submitted</em> to <em>Resolved</em>.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TRACKING VIEW ==================== -->
+    <section id="view-track" class="view">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Track Complaint or Suggestion</h2>
+            <p class="muted">
+              Enter your tracking code (for example, <code>CV-2026-0001</code>) to see live status and timeline.
+            </p>
+          </div>
+        </div>
+
+        <form id="track-form" class="track-search-bar">
+          <input
+            type="text"
+            id="track-code-input"
+            placeholder="Enter tracking code (e.g., CV-2026-0001)"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Track Status</button>
+        </form>
+
+        <div class="sample-chips">
+          <span class="muted">Try sample codes:</span>
+          <button type="button" class="chip-btn" data-track-sample="CV-2026-0001">CV-2026-0001</button>
+          <button type="button" class="chip-btn" data-track-sample="CV-2026-0002">CV-2026-0002</button>
+          <button type="button" class="chip-btn" data-track-sample="CV-2026-0003">CV-2026-0003</button>
+          <button type="button" class="chip-btn" data-track-sample="CV-2026-0004">CV-2026-0004</button>
+        </div>
+
+        <div id="track-result" class="track-result"></div>
+      </div>
+
+      <div class="panel" id="my-submissions-panel">
+        <div class="panel-header">
+          <div>
+            <h3>My Submitted Reports</h3>
+            <p class="muted">All complaints and suggestions linked to your citizen account.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refresh-my-submissions">
+            Refresh
+          </button>
+        </div>
+        <div id="my-submissions-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. AUTH VIEW ==================== -->
+    <section id="view-auth" class="view">
+      <div class="auth-wrapper">
+        <div class="panel auth-card">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-auth-tab="login">Citizen / Admin Login</button>
+            <button type="button" class="auth-tab" data-auth-tab="register">Citizen Registration</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form" class="form-stack">
+            <h3>Welcome Back</h3>
+            <p class="muted">Log in to manage your submissions or access the Admin Dashboard.</p>
+
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" placeholder="Enter your password" required />
+            </div>
+
+            <div id="login-error" class="form-error hidden"></div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+
+            <div class="demo-box">
+              <p><strong>Quick Demo Accounts:</strong></p>
+              <div class="demo-buttons">
+                <button type="button" class="btn btn-outline btn-sm" id="demo-citizen-btn">
+                  Fill Citizen Demo
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="demo-admin-btn">
+                  Fill Admin Demo
+                </button>
+              </div>
+              <small class="muted">
+                Citizen: <code>citizen@civicvoice.local</code> / <code>Citizen@123</code><br />
+                Admin: <code>admin@civicvoice.local</code> / <code>Admin@123</code>
+              </small>
+            </div>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="form-stack hidden">
+            <h3>Create Citizen Account</h3>
+            <p class="muted">Register to submit issues faster and view all your tracked reports in one place.</p>
+
+            <div class="form-group">
+              <label for="reg-name">Full Name *</label>
+              <input type="text" id="reg-name" placeholder="Maya Patel" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email Address *</label>
+              <input type="email" id="reg-email" placeholder="maya@example.com" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-phone">Phone (optional)</label>
+                <input type="text" id="reg-phone" placeholder="555-0199" />
+              </div>
+              <div class="form-group">
+                <label for="reg-neighborhood">Neighborhood (optional)</label>
+                <input type="text" id="reg-neighborhood" placeholder="Oakwood District" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password (min 6 characters) *</label>
+              <input type="password" id="reg-password" minlength="6" placeholder="Create a password" required />
+            </div>
+
+            <div id="register-error" class="form-error hidden"></div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ADMIN DASHBOARD VIEW ==================== -->
+    <section id="view-admin" class="view">
+      <div id="admin-gate" class="panel hidden">
+        <h2>Admin Dashboard Access Required</h2>
+        <p class="muted">
+          Please sign in with an administrator account to update submission statuses, post official remarks, and manage civic categories.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-nav="auth">Go to Login</button>
+          <button type="button" class="btn btn-outline" id="quick-admin-login-btn">
+            Sign In as Demo Admin
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-content" class="hidden">
+        <div class="section-heading">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p class="muted">Review citizen submissions, update statuses, post official remarks, and manage categories.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-btn">
+            ↻ Refresh Data
+          </button>
+        </div>
+
+        <div class="admin-kpis" id="admin-kpis"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Manage Complaints &amp; Suggestions</h3>
+          </div>
+
+          <div class="filter-bar">
+            <input type="search" id="admin-search" placeholder="Search code, title, location..." />
+            <select id="admin-filter-type">
+              <option value="">All Types</option>
+              <option value="complaint">Complaints</option>
+              <option value="suggestion">Suggestions</option>
+            </select>
+            <select id="admin-filter-category">
+              <option value="">All Categories</option>
+            </select>
+            <select id="admin-filter-status">
+              <option value="">All Statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Under Review">Under Review</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+
+          <div id="admin-submissions-list" class="admin-list"></div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="panel">
+            <h3>Add New Civic Category</h3>
+            <form id="admin-category-form" class="form-stack">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cat-name">Category Name *</label>
+                  <input type="text" id="cat-name" placeholder="e.g., Public Libraries" required />
+                </div>
+                <div class="form-group">
+                  <label for="cat-dept">Department *</label>
+                  <input type="text" id="cat-dept" placeholder="e.g., Cultural Services" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cat-icon">Icon Emoji</label>
+                  <input type="text" id="cat-icon" value="📚" maxlength="6" />
+                </div>
+                <div class="form-group">
+                  <label for="cat-color">Accent Color</label>
+                  <input type="color" id="cat-color" value="#2563eb" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cat-desc">Description *</label>
+                <textarea id="cat-desc" rows="2" placeholder="What issues belong in this category?" required></textarea>
+              </div>
+              <div id="admin-cat-error" class="form-error hidden"></div>
+              <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Existing Categories</h3>
+            <div id="admin-categories-list" class="admin-cat-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>Civic Voice</strong> — Citizen Feedback &amp; Issue Tracking Portal</span>
+      <span class="muted">Connected to Express API &amp; SQLite Database</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
